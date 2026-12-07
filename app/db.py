@@ -43,6 +43,20 @@ def init_app(app) -> None:
             save_design(seed_design())
         if load_actual() is None:
             save_actual({})
+        migrate_identities()
+
+
+def migrate_identities() -> None:
+    """一次性迁移：给旧设计的杆补 uid，并把编号键的实挂记录改写为 uid 键。"""
+    from .identity import migrate_legacy
+
+    design = load_design()
+    actual = load_actual()
+    new_design, new_actual, design_changed, actual_changed = migrate_legacy(design, actual)
+    if design_changed:
+        save_design(new_design)
+    if actual_changed:
+        save_actual(new_actual)
 
 
 def _load(key: str, default):

@@ -3,6 +3,7 @@
    rod: 已有设计中的杆对象（首次渲染用）；blank: 是否为 JS 空白模板 #}
 {% macro rod_macro(idx, rid, weight, form_data, design, rod=None, blank=false) %}
 {% set p = 'rod-' ~ idx %}
+{% set uid_value = form_data.get(p ~ '-uid', '') if form_data else ('__UID__' if blank else (rod.uid if rod and rod.uid else '')) %}
 <article class="rod-card edit-card" data-idx="{{ idx }}">
   <header class="rod-head edit-head">
     <div class="inline-fields">
@@ -12,6 +13,7 @@
         name="{{ p }}-weight"
         value="{{ 0 if blank else weight }}"></label>
     </div>
+    <input type="hidden" name="{{ p }}-uid" value="{{ uid_value }}">
     <button type="button" class="btn btn-danger remove-rod">删除此杆</button>
   </header>
 

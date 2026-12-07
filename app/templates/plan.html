@@ -73,11 +73,13 @@
               </p>
             {% endif %}
             <form method="post" action="{{ url_for('actual_revoke', rod_id=rid) }}">
+              <input type="hidden" name="rod_uid" value="{{ ctx.uid_of.get(rid, '') }}">
               <button class="btn btn-ghost" type="submit">撤销确认</button>
             </form>
           </div>
         {% else %}
           <form method="post" action="{{ url_for('actual_register', rod_id=rid) }}" class="actual-form">
+            <input type="hidden" name="rod_uid" value="{{ ctx.uid_of.get(rid, '') }}">
             <label class="radio-line">
               <input type="radio" name="choice" value="none" checked> 确认不加配重
             </label>
@@ -130,7 +132,7 @@
   {% set child_ids = [] %}
   {% for r in design.rods %}{% for h in r.hangers %}{% set _ = child_ids.append(h.child_id) %}{% endfor %}{% endfor %}
   {% set root_id = design.rods | map(attribute='id') | reject('in', child_ids) | first %}
-  {% set ctx = {'design': design, 'actual': actual, 'result': result, 'by_id': by_id} %}
+  {% set ctx = {'design': design, 'actual': actual, 'result': result, 'by_id': by_id, 'uid_of': uid_of} %}
 
   <section class="panel panel-{{ 'bad' if result.status == 'infeasible' else 'good' }}">
     {% if result.status == 'infeasible' %}

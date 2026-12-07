@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .identity import pick_submitted_uid
 from .solver import MAX_CHILDREN, MAX_RODS
 
 
@@ -56,7 +57,7 @@ def _parse_rows(form, prefix: str, count: int, fields: tuple[str, ...],
     return rows
 
 
-def parse_design_form(form) -> tuple[dict | None, list[str]]:
+def parse_design_form(form, old_design: dict | None = None) -> tuple[dict | None, list[str]]:
     errors: list[str] = []
 
     mass_a = _int_field(form, "weight_a_mass", errors, "第 1 种砝码单枚重量")
@@ -83,6 +84,8 @@ def parse_design_form(form) -> tuple[dict | None, list[str]]:
 
     rods: list[dict] = []
     used_ids: set[str] = set()
+    known_uids = {r.get("uid") for r in (old_design or {}).get("rods", []) if r.get("uid")}
+    seen_uids: set[str] = set()
     for idx in order:
         prefix = f"rod-{idx}"
         rid = form.get(f"{prefix}-id", "").strip()
@@ -91,6 +94,9 @@ def parse_design_form(form) -> tuple[dict | None, list[str]]:
         if rid in used_ids:
             errors.append(f"横杆编号“{rid}”重复，请修改。")
         used_ids.add(rid)
+
+        uid = pick_submitted_uid(form.get(f"{prefix}-uid", ""), known_uids, seen_uids)
+        seen_uids.add(uid)
 
         weight = _int_field(form, f"{prefix}-weight", errors,
                             f"杆“{rid}”的重量", allow_blank=True, default=0)
@@ -121,6 +127,7 @@ def parse_design_form(form) -> tuple[dict | None, list[str]]:
 
         rods.append({
             "id": rid,
+            "uid": uid,
             "weight": weight if weight is not None else 0,
             "ornaments": [{"pos": r["pos"], "weight": r["weight"]} for r in orn_rows],
             "holes": [{"pos": r["pos"]} for r in hole_rows],

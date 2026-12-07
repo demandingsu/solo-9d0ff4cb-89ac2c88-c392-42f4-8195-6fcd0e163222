@@ -8,6 +8,13 @@
   var addRodBtn = document.getElementById("add-rod");
   var MAX_RODS = 32;
 
+  function localUid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "u" + window.crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+    }
+    return "u" + Date.now().toString(16) + Math.random().toString(16).slice(2, 10);
+  }
+
   function nextIndex() {
     var max = -1;
     wrap.querySelectorAll(".edit-card").forEach(function (card) {
@@ -115,7 +122,7 @@
   addRodBtn.addEventListener("click", function () {
     if (wrap.querySelectorAll(".edit-card").length >= MAX_RODS) return;
     var idx = nextIndex();
-    var html = tpl.innerHTML.replace(/__IDX__/g, String(idx));
+    var html = tpl.innerHTML.replace(/__IDX__/g, String(idx)).replace(/__UID__/g, localUid());
     var holder = document.createElement("div");
     holder.innerHTML = html.trim();
     var card = holder.firstElementChild;
